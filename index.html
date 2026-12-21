@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Real-Time SLAM Project — Odometry and 3D Mapping Evaluation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <!-- three.js 0.170 (local copy in vendor/three) for the 3D map viewer; loaded only when a map is opened. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="site-nav container" aria-label="Main">
+    <a class="brand" href="#inicio">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>
+      Real-Time SLAM Project
+    </a>
+    <ul class="nav-links">
+      <li><a href="#espacio">Environments</a></li>
+      <li><a href="#sensores">Sensors</a></li>
+      <li><a href="#odometria">Odometry</a></li>
+      <li><a href="#mapas">3D Maps</a></li>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#consulta">DualMap Query</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="page-main container">
+
+  <!-- Hero -->
+  <section id="inicio" class="hero">
+    <div class="hero__text">
+      <h1 class="hero__title">Implementation, Validation and Contribution to an Open-Vocabulary Semantic SLAM System</h1>
+      <p class="hero__lead">With the growing interest in autonomous robotics and the rapid progress of artificial intelligence, it is essential to ensure reliable localization and a real-time implementation of robot perception and navigation systems in real environments. This requires low-latency acquisition and communication of visual and orientation data, together with image processing, feature extraction and semantic description of the environment, as the basis for autonomous decision-making.</p>
+      <div class="button-row">
+        <a class="btn btn--primary" href="#mapas">Explore the 3D maps</a>
+        <a class="btn btn--outline" href="#odometria">See the results</a>
+        <a class="btn btn--outline" href="#demo">Watch the demo</a>
+      </div>
+    </div>
+    <img class="hero__media hero__image" src="assets/img/portada/portada.jpg" width="1600" height="1200"
+         alt="From the real lab to the 3D map and the objects DualMap identifies">
+  </section>
+
+  <!-- Study in three stages -->
+  <section class="stages" aria-label="The study in numbers">
+    <article class="stage">
+      <div class="stage__body">
+        <p class="eyebrow">Stage 1 · Odometry</p>
+        <div class="stage__stats">
+          <div><p class="stat__value">6</p><p class="stat__label">algorithms</p></div>
+          <div><p class="stat__value">14</p><p class="stat__label">configurations</p></div>
+          <div><p class="stat__value">64</p><p class="stat__label">runs</p></div>
+        </div>
+        <ul class="chip-list">
+          <li class="chip">RTAB-Map</li>
+          <li class="chip">KISS-ICP</li>
+          <li class="chip">rf2o</li>
+          <li class="chip">OKVIS2-X</li>
+          <li class="chip">OpenVIO</li>
+          <li class="chip">OpenVINS</li>
+        </ul>
+        <p class="stat__label">Environments: laboratory, meeting room and corridor</p>
+      </div>
+      <div class="stage__result">
+        <span class="stage__result-value">416</span>
+        <span class="stage__result-label">estimated trajectories</span>
+      </div>
+    </article>
+
+    <div class="stage__arrow"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-band)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>
+
+    <article class="stage">
+      <div class="stage__body">
+        <p class="eyebrow">Stage 2 · 3D Mapping</p>
+        <div class="stage__highlight">
+          <p class="stat__value">9</p>
+          <div class="stage__highlight-text">
+            <p><strong>selected odometry and camera combinations</strong></p>
+            <p class="stat__label">Includes an OKVIS2-X variant with its own loop closure, added at this stage.</p>
+          </div>
+        </div>
+        <div>
+          <p class="stat__label">Each combination was mapped with both algorithms:</p>
+          <div class="split-bar" style="margin-top: 8px">
+            <div class="split-bar__part" style="background: var(--color-band)"><span>RTAB-Map</span><strong>176</strong></div>
+            <div class="split-bar__part" style="background: var(--color-band-dark)"><span>OKVIS2-X</span><strong>176</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="stage__result">
+        <span class="stage__result-value">352</span>
+        <span class="stage__result-label">3D maps generated</span>
+      </div>
+    </article>
+
+    <div class="stage__arrow"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-band)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>
+
+    <article class="stage">
+      <div class="stage__body">
+        <p class="eyebrow">Stage 3 · Semantic Integration</p>
+        <p class="stage__subtitle">Selection and integration of the best-performing systems</p>
+        <div class="mini-card-grid">
+          <div class="mini-card">
+            <p class="mini-card__title">Odometry + 3D map</p>
+            <p class="mini-card__text">The best-rated combinations from stages 1 and 2.</p>
+          </div>
+          <div class="mini-card">
+            <p class="mini-card__title">DualMap semantic identification</p>
+            <p class="mini-card__text">Global and local semantic identification algorithm.</p>
+          </div>
+        </div>
+      </div>
+      <div class="stage__result">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        <span class="stage__result-value stage__result-value--text">Real time</span>
+        <span class="stage__result-label">integrated system running online</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- 01. Experimental Environments (content in js/data/content.js) -->
+  <section id="espacio" class="section">
+    <header class="section-header">
+      <p class="section-number">01</p>
+      <h2 class="section-title">Experimental Environments</h2>
+      <p class="section-lead">The runs took place in three indoor spaces with different characteristics.</p>
+    </header>
+    <div id="env-box" class="env-box"></div>
+  </section>
+
+  <!-- 02. Sensor Configurations -->
+  <section id="sensores" class="section">
+    <header class="section-header">
+      <p class="section-number">02</p>
+      <h2 class="section-title">Sensor Configurations</h2>
+      <p class="section-lead">Three depth sources on the same platform and along the same trajectories, to isolate the effect of the sensor on each model.</p>
+    </header>
+    <div class="card-grid">
+      <article class="card sensor-card" style="--sensor-color: var(--color-sensor-l515)">
+        <div class="sensor-card__bar"></div>
+        <div class="media media--contain sensor-card__photo sensor-card__photo--dark" data-src="assets/img/sensores/l515.jpg">Official photo of the L515</div>
+        <div class="sensor-card__body">
+          <h3 class="sensor-card__title">RealSense L515</h3>
+          <p class="sensor-card__mode">Solid-state LiDAR (MEMS)</p>
+          <p class="sensor-card__text">Time-of-flight depth with high density indoors. Reference for geometric accuracy.</p>
+          <ul class="sensor-card__links" aria-label="Official information">
+            <li><a class="sensor-card__link" href="https://dev.realsenseai.com/docs/lidar-camera-l515-datasheet/" target="_blank" rel="noopener">Datasheet <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+          </ul>
+        </div>
+      </article>
+      <article class="card sensor-card" style="--sensor-color: var(--color-sensor-d435i-passive); --sensor-text-color: var(--color-sensor-d435i-passive-text)">
+        <div class="sensor-card__bar"></div>
+        <div class="media media--contain sensor-card__photo" data-src="assets/img/sensores/d435i.png">Official photo of the D435i</div>
+        <div class="sensor-card__body">
+          <h3 class="sensor-card__title">D435i · passive stereo</h3>
+          <p class="sensor-card__mode">IR emitter off</p>
+          <p class="sensor-card__text">Depth from the natural texture of the scene only; tests robustness on low-texture surfaces.</p>
+          <ul class="sensor-card__links" aria-label="Official information">
+            <li><a class="sensor-card__link" href="https://www.realsenseai.com/product-family/430-series/" target="_blank" rel="noopener">Official page <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+            <li><a class="sensor-card__link" href="https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf" target="_blank" rel="noopener">Datasheet <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+          </ul>
+        </div>
+      </article>
+      <article class="card sensor-card" style="--sensor-color: var(--color-sensor-d435i-active)">
+        <div class="sensor-card__bar"></div>
+        <div class="media media--contain sensor-card__photo" data-src="assets/img/sensores/d435i.png">Official photo of the D435i</div>
+        <div class="sensor-card__body">
+          <h3 class="sensor-card__title">D435i · active stereo</h3>
+          <p class="sensor-card__mode">IR emitter (projected pattern) on</p>
+          <p class="sensor-card__text">The infrared pattern adds artificial texture and densifies depth on plain walls and floors.</p>
+          <ul class="sensor-card__links" aria-label="Official information">
+            <li><a class="sensor-card__link" href="https://www.realsenseai.com/product-family/430-series/" target="_blank" rel="noopener">Official page <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+            <li><a class="sensor-card__link" href="https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf" target="_blank" rel="noopener">Datasheet <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+          </ul>
+        </div>
+      </article>
+    </div>
+    <p class="sensor-credit">Product photos: RealSense, Inc. Links lead to the manufacturer's official documentation.</p>
+  </section>
+
+  <!-- 03. Odometry Results (data in assets/data/odometria) -->
+  <section id="odometria" class="section">
+    <header class="section-header">
+      <p class="section-number">03 · Results</p>
+      <h2 class="section-title">Odometry Results</h2>
+      <p class="section-lead">Each camera covered the environments several times. Choose the camera, the environment and the run to see the displacement estimated by each odometry configuration, from above and in height.</p>
+    </header>
+    <div id="odometry-box" class="card odo-box">
+      <p class="odo-status">Loading odometry results…</p>
+    </div>
+  </section>
+
+  <!-- 04. 3D Maps (data in assets/data/mapas) -->
+  <section id="mapas" class="section">
+    <header class="section-header">
+      <p class="section-number">04 · Results</p>
+      <h2 class="section-title">3D Maps</h2>
+      <p class="section-lead">Maps reconstructed with the trajectory estimated by each odometry. Pick one and explore it: turn it around, walk through it or follow the path the robot took.</p>
+    </header>
+    <div id="maps-box" class="card odo-box"><p class="odo-status">Loading 3D maps…</p></div>
+  </section>
+
+  <!-- 05. Real-Time Demo -->
+  <section id="demo" class="section demo">
+    <header class="section-header">
+      <p class="section-number">05 · Results</p>
+      <h2 class="section-title">Real-Time Demo</h2>
+      <p class="section-lead">The complete system running at the real speed of the recording: odometry, RTAB-Map 3D map and objects recognized by DualMap. Choose a run to watch its video.</p>
+    </header>
+    <div id="demo-box" class="card"></div>
+  </section>
+
+  <!-- 06. Object Query with DualMap (data in assets/data/dualmap) -->
+  <section id="consulta" class="section" style="padding-bottom: 24px">
+    <header class="section-header">
+      <p class="section-number">06 · Results</p>
+      <h2 class="section-title">Object Query with DualMap</h2>
+      <p class="section-lead">A simulation of how DualMap answers a query on its global map. Choose one of the maps from the videos and one of the objects it identified: the piece of furniture that best matches is marked in red.</p>
+    </header>
+    <div id="dualmap-box" class="card odo-box"><p class="odo-status">Loading the DualMap query…</p></div>
+  </section>
+
+  <!-- Credits for evaluated open-source algorithms -->
+  <section id="creditos" class="section credits">
+    <header class="section-header">
+      <h2 class="section-title credits__title">Credits</h2>
+      <p class="credits__lead">This work, “Implementation, Validation and Contribution to an Open-Vocabulary Semantic SLAM System”, evaluates open-source algorithms. The methods and their code belong to their authors and are used under their licenses.</p>
+    </header>
+    <ul class="credits__list">
+        <li class="credit">
+          <p class="credit__name">RTAB-Map <span class="credit__role">SLAM and 3D mapping</span></p>
+          <p class="credit__authors">M. Labbé, F. Michaud · Journal of Field Robotics, 2019</p>
+          <a class="credit__link" href="https://github.com/introlab/rtabmap" target="_blank" rel="noopener">github.com/introlab/rtabmap</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">OKVIS2-X <span class="credit__role">Visual-inertial SLAM and 3D mapping</span></p>
+          <p class="credit__authors">S. Boche, J. Jung, S. Barbas Laina, S. Leutenegger · IEEE Transactions on Robotics, 2025</p>
+          <a class="credit__link" href="https://github.com/ethz-mrl/OKVIS2-X" target="_blank" rel="noopener">github.com/ethz-mrl/OKVIS2-X</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">KISS-ICP <span class="credit__role">LiDAR odometry</span></p>
+          <p class="credit__authors">I. Vizzo, T. Guadagnino, B. Mersch, L. Wiesmann, J. Behley, C. Stachniss · IEEE Robotics and Automation Letters, 2023</p>
+          <a class="credit__link" href="https://github.com/PRBonn/kiss-icp" target="_blank" rel="noopener">github.com/PRBonn/kiss-icp</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">rf2o <span class="credit__role">2D laser odometry</span></p>
+          <p class="credit__authors">M. Jaimez, J. G. Monroy et al. · ICRA, 2016</p>
+          <a class="credit__link" href="https://github.com/MAPIRlab/rf2o_laser_odometry" target="_blank" rel="noopener">github.com/MAPIRlab/rf2o_laser_odometry</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">OpenVINS <span class="credit__role">Visual-inertial odometry</span></p>
+          <p class="credit__authors">P. Geneva, K. Eckenhoff, W. Lee, Y. Yang, G. Huang · ICRA, 2020</p>
+          <a class="credit__link" href="https://github.com/rpng/open_vins" target="_blank" rel="noopener">github.com/rpng/open_vins</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">OpenVIO <span class="credit__role">Visual-inertial odometry</span></p>
+          <p class="credit__authors">S. Choi · arXiv, 2026</p>
+          <a class="credit__link" href="https://github.com/93won/openvio" target="_blank" rel="noopener">github.com/93won/openvio</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">DualMap <span class="credit__role">Open-vocabulary semantic mapping</span></p>
+          <p class="credit__authors">J. Jiang, Y. Zhu, Z. Wu, J. Song · IEEE Robotics and Automation Letters, 2025</p>
+          <a class="credit__link" href="https://github.com/Eku127/DualMap" target="_blank" rel="noopener">github.com/Eku127/DualMap</a>
+        </li>
+    </ul>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-band">
+    <div class="footer-band__inner container">
+      <div class="footer-band__column">
+        <span>This website complies with double-blind review requirements, avoiding the exposure of authors, affiliations, and other identifying information.</span>
+      </div>
+      <div class="footer-band__column footer-band__column--end">
+        <span>2026</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
