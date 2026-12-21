@@ -76,7 +76,7 @@
 /* Stats */
 .stat__value {
   font-family: var(--font-display);
-  font-size: 56px;
+  font-size: clamp(38px, 6vw, 56px);
   font-weight: 700;
   line-height: 1;
 }
@@ -139,7 +139,7 @@
   background: transparent;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: clamp(17px, 2.5vw, 20px);
   font-weight: 600;
 }
 

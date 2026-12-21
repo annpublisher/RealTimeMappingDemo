@@ -5,6 +5,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   background: var(--color-surface);
@@ -38,6 +42,40 @@ button {
   cursor: pointer;
 }
 
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--color-sensor-l515);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  color: var(--color-on-dark);
+}
+
 img,
 video {
   display: block;
@@ -58,7 +96,11 @@ video {
   display: flex;
   flex-direction: column;
   gap: var(--section-gap);
-  padding: 24px 0 72px;
+  padding: 24px 0 clamp(44px, 7vw, 72px);
+}
+
+section[id] {
+  scroll-margin-top: 84px;
 }
 
 .section-header {
@@ -75,7 +117,7 @@ video {
 }
 
 .section-title {
-  font-size: 40px;
+  font-size: clamp(28px, 5vw, 40px);
 }
 
 .section-lead {
