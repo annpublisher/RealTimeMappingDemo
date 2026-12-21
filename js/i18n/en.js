@@ -156,6 +156,16 @@ export const en = {
   Inicio: 'Start',
   'Altura (m)': 'Height (m)',
   'Activa al menos una configuración': 'Turn on at least one configuration',
+  'Plano 2D del entorno': '2D floor plan',
+  'Plano de fondo sacado del mapa 3D de {fuente}, alineado con el punto de partida. Si una línea cruza una pared, esa odometría acumuló deriva.':
+    'Background plan taken from the 3D map of {fuente}, aligned with the starting point. If a line crosses a wall, that odometry has drifted.',
+  'L515 · KISS-ICP · Cuadrado doble 3': 'L515 · KISS-ICP · Double square 3',
+  'L515 · KISS-ICP · Ele 1': 'L515 · KISS-ICP · L-shape 1',
+  'L515 · KISS-ICP + IMU (EKF) · Ida y vuelta 1': 'L515 · KISS-ICP + IMU (EKF) · Out and back 1',
+  'D435i estéreo · OKVIS2-X · Ida y vuelta 2': 'D435i stereo · OKVIS2-X · Out and back 2',
+  'D435i estéreo · OKVIS2-X · Cuadrado doble 3': 'D435i stereo · OKVIS2-X · Double square 3',
+  'D435i no estéreo · RTAB-Map · Ele 1': 'D435i non-stereo · RTAB-Map · L-shape 1',
+  'D435i estéreo · OKVIS2-X con cierre de lazo · Libre': 'D435i stereo · OKVIS2-X with loop closure · Free',
 
   // 04 3D maps
   'Mapas 3D': '3D maps',

@@ -804,6 +804,38 @@
   stroke-width: 1;
 }
 
+.traj-chart__plan-floor {
+  fill: var(--color-tint);
+}
+
+.traj-chart__plan-walls {
+  fill: var(--color-band);
+  fill-opacity: 0.5;
+}
+
+.odo-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.odo-chart-head .odo-info {
+  margin: 0;
+}
+
+.odo-plan-info {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.odo-plan-info:empty {
+  display: none;
+}
+
 .traj-chart__tick {
   fill: var(--color-muted);
   font-size: 11px;

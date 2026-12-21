@@ -194,6 +194,7 @@ export function createTrajectoryCharts({ topLabel, sideLabel }) {
   });
 
   let series = [];
+  let plan = null; // { floor, obstacles: SVG path data in metres, box: [x0, y0, x1, y1] } drawn under the top view
   let highlighted = null;
   let topLines = new Map();
   let sideLines = new Map();
@@ -204,8 +205,10 @@ export function createTrajectoryCharts({ topLabel, sideLabel }) {
   const side = { t0: 0, t1: 1, full: [0, 1] };
 
   function fitTop() {
-    const [minX, maxX] = extent(series.flatMap((s) => s.x));
-    const [minY, maxY] = extent(series.flatMap((s) => s.y));
+    const planX = plan ? [plan.box[0], plan.box[2]] : [];
+    const planY = plan ? [plan.box[1], plan.box[3]] : [];
+    const [minX, maxX] = extent([...series.flatMap((s) => s.x), ...planX]);
+    const [minY, maxY] = extent([...series.flatMap((s) => s.y), ...planY]);
     top.k = top.fitK = Math.min(
       (TOP.width - 2 * FIT_MARGIN) / (maxX - minX || 1),
       (TOP.height - 2 * FIT_MARGIN) / (maxY - minY || 1),
@@ -243,6 +246,16 @@ export function createTrajectoryCharts({ topLabel, sideLabel }) {
       grid.append(svg('line', { x1: 0, x2: TOP.width, y1: sy(y), y2: sy(y) }));
     }
 
+    // Floor plan in vectors: paths in metres placed with one transform, so it stays sharp at any zoom.
+    let planImage = null;
+    if (plan) {
+      planImage = svg('g', { class: 'traj-chart__plan', transform: `matrix(${k} 0 0 ${-k} ${sx(0)} ${sy(0)})` });
+      planImage.append(
+        svg('path', { class: 'traj-chart__plan-floor', d: plan.floor, 'fill-rule': 'evenodd' }),
+        svg('path', { class: 'traj-chart__plan-walls', d: plan.obstacles, 'fill-rule': 'evenodd' }),
+      );
+    }
+
     const lines = series.map((s) => {
       const group = svg('g', { class: 'traj-chart__series', style: `--series-color:${s.color}` });
       const last = s.x.length - 1;
@@ -267,7 +280,7 @@ export function createTrajectoryCharts({ topLabel, sideLabel }) {
     const zoom = top.k / top.fitK;
     const zoomLabel = svg('text', { x: TOP.width - 10, y: TOP.height - 14, class: 'traj-chart__zoom' }, zoom > 1.01 || zoom < 0.99 ? `×${fmt(zoom)}` : '');
 
-    topSvg.replaceChildren(grid, ...lines, start, scaleBar, zoomLabel);
+    topSvg.replaceChildren(...(planImage ? [planImage] : []), grid, ...lines, start, scaleBar, zoomLabel);
   }
 
   function renderSide() {
@@ -404,9 +417,11 @@ export function createTrajectoryCharts({ topLabel, sideLabel }) {
   /**
    * Draws the given series and fits both charts to them.
    * @param {Array<{id:string, color:string, t:number[], x:number[], y:number[], z:number[]}>} visible
+   * @param {{floor:string, obstacles:string, box:number[]}|null} [floorPlan] SVG paths in metres drawn under the top view
    */
-  function draw(visible) {
+  function draw(visible, floorPlan = null) {
     series = visible;
+    plan = floorPlan;
     if (series.length) {
       fitTop();
       fitSide();

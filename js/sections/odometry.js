@@ -35,7 +35,7 @@ async function loadJson(path) {
 const fmt = (value) => (Math.round(value * 10) / 10 || 0).toLocaleString(locale(), { maximumFractionDigits: 1 });
 
 // Selection kept across re-renders (for example after a language change).
-const remembered = { camera: 0, environment: 0, run: 0 };
+const remembered = { camera: 0, environment: 0, run: 0, plan: true };
 
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -46,7 +46,7 @@ function pressedButton(label, pressed, onClick, className = 'tag-button') {
   return el('button', { type: 'button', className, 'aria-pressed': String(pressed), onClick }, label);
 }
 
-function mount(container, index) {
+function mount(container, index, plans) {
   const cameras = index.camaras;
   const state = { ...remembered, hidden: new Set(), data: null };
   let requestId = 0;
@@ -61,6 +61,29 @@ function mount(container, index) {
   const runInfo = el('p', { className: 'odo-info' });
   const legend = el('ul', { className: 'odo-legend', 'aria-label': tr('Configuraciones de odometría') });
   const status = el('p', { className: 'odo-status', 'aria-live': 'polite' });
+  const planButton = el('button', { type: 'button', className: 'tag-button tag-button--small' }, tr('Plano 2D del entorno'));
+  const planInfo = el('p', { className: 'odo-plan-info' });
+  // Floor plan of the run: its own map if it has one, else the one chosen for this camera and environment.
+  const planOf = () =>
+    plans?.planos?.[plans.recorridos?.[`${camera().id}/${run().id}`] ?? plans.uso?.[camera().id]?.[environment().id]] ?? null;
+  const currentPlan = () => {
+    const p = planOf();
+    return p && remembered.plan ? { floor: p.suelo, obstacles: p.obstaculos, box: p.caja_m } : null;
+  };
+  const redraw = () => charts.draw(visibleSeries(), currentPlan());
+  function renderPlanControls() {
+    const p = planOf();
+    planButton.hidden = !p;
+    planButton.setAttribute('aria-pressed', String(remembered.plan));
+    planInfo.textContent = p && remembered.plan
+      ? tr('Plano de fondo sacado del mapa 3D de {fuente}, alineado con el punto de partida. Si una línea cruza una pared, esa odometría acumuló deriva.', { fuente: tr(p.fuente) })
+      : '';
+  }
+  planButton.addEventListener('click', () => {
+    remembered.plan = !remembered.plan;
+    renderPlanControls();
+    redraw();
+  });
 
   const camera = () => cameras[state.camera];
   const environment = () => camera().entornos[state.environment];
@@ -139,7 +162,7 @@ function mount(container, index) {
               if (shown) state.hidden.add(t.config);
               else state.hidden.delete(t.config);
               renderLegend(outOfScale);
-              charts.draw(visibleSeries());
+              redraw();
             },
             onMouseenter: () => charts.highlight(t.config),
             onMouseleave: () => charts.highlight(null),
@@ -188,7 +211,8 @@ function mount(container, index) {
           : tr('{n} configuraciones se alejan mucho del resto y se ocultaron al inicio; actívalas en la lista para verlas.', { n: outOfScale.size })
         : '';
       renderLegend(outOfScale);
-      charts.draw(visibleSeries());
+      renderPlanControls();
+      redraw();
     } catch (error) {
       if (id !== requestId) return;
       status.textContent = tr('No se pudieron cargar las trayectorias de este recorrido.');
@@ -228,7 +252,8 @@ function mount(container, index) {
     el(
       'div',
       { className: 'odo-panel__charts' },
-      runInfo,
+      el('div', { className: 'odo-chart-head' }, runInfo, planButton),
+      planInfo,
       el('figure', { className: 'odo-figure' }, charts.topView, el('figcaption', {}, tr('Vista superior (x, y). Arrastra para moverte; acerca con Ctrl + rueda, doble clic, dos dedos o los botones.'))),
       el('figure', { className: 'odo-figure' }, charts.heightView, el('figcaption', {}, tr('Altura (z) a lo largo del tiempo. Acerca para ver un tramo; la escala de altura se ajusta a lo visible.'))),
       status,
@@ -247,7 +272,8 @@ function mount(container, index) {
 /** Loads the run index and renders the section into the given container. */
 export async function mountOdometry(container) {
   try {
-    mount(container, await loadJson('indice.json'));
+    const [index, plans] = await Promise.all([loadJson('indice.json'), loadJson('plantas/plantas.json').catch(() => null)]);
+    mount(container, index, plans);
   } catch (error) {
     container.replaceChildren(el('p', { className: 'odo-status' }, tr('No se pudieron cargar los resultados de odometría.')));
     console.error(error);
